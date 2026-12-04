@@ -2,6 +2,7 @@ import crypto from 'crypto';
 
 const EVENT_REGISTRATION_DEADLINE = new Date('2027-02-28T23:59:59.000Z');
 const TOKEN_VALIDITY_DAYS = 60;
+const DEFAULT_FRONTEND_URL = 'https://www.swadhyayseva.org';
 
 /**
  * Generate a cryptographically secure random token.
@@ -35,10 +36,23 @@ export const calculateTokenExpiry = (approvalDate = new Date()) => {
 };
 
 /**
+ * Extract the primary frontend base URL from FRONTEND_URL
+ * (which may be a comma-separated list of allowed origins).
+ */
+export const getPrimaryFrontendUrl = () => {
+  const firstOrigin = (process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((url) => url.trim().replace(/\/+$/, ''))
+    .find(Boolean);
+
+  return firstOrigin || DEFAULT_FRONTEND_URL;
+};
+
+/**
  * Build the full magic link URL to send in email.
  */
 export const buildRegistrationLink = (rawToken) => {
-  const baseUrl = process.env.FRONTEND_URL || 'https://www.swadhyayseva.org';
+  const baseUrl = getPrimaryFrontendUrl();
   return `${baseUrl}/school-registration?token=${rawToken}`;
 };
 
