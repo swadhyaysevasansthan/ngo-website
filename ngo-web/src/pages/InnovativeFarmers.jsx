@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Leaf, ShieldCheck } from 'lucide-react';
 import FarmerCard from '../components/farmers/FarmerCard';
 import { farmerAPI } from '../utils/api';
-import { CROP_TYPES, CROP_TYPE_META } from '../constants/farmerConstants';
+import { CROP_TYPES } from '../constants/farmerConstants';
 
 const InnovativeFarmers = () => {
   const [farmers, setFarmers] = useState([]);
@@ -211,38 +212,37 @@ const InnovativeFarmers = () => {
             aria-label="Filter by crop type"
           >
             <option value="All">All Crops</option>
-            {CROP_TYPES.map((cropType) => {
-              const meta = CROP_TYPE_META[cropType];
-              return (
-                <option key={cropType} value={cropType}>
-                  {meta?.icon} {cropType}
-                </option>
-              );
-            })}
+            {CROP_TYPES.map((cropType) => (
+              <option key={cropType} value={cropType}>
+                {cropType}
+              </option>
+            ))}
           </select>
 
           <button
             type="button"
             onClick={() => setCowBasedOnly((prev) => !prev)}
-            className={`px-3.5 py-2.5 rounded-xl text-sm font-medium border whitespace-nowrap transition ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium border whitespace-nowrap transition ${
               cowBasedOnly
                 ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
                 : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
             }`}
           >
-            🐄 Cow-Based
+            <Leaf size={15} />
+            <span>Cow-Based</span>
           </button>
 
           <button
             type="button"
             onClick={() => setCertifiedOnly((prev) => !prev)}
-            className={`px-3.5 py-2.5 rounded-xl text-sm font-medium border whitespace-nowrap transition ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium border whitespace-nowrap transition ${
               certifiedOnly
                 ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                 : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
             }`}
           >
-            ✅ Certified
+            <ShieldCheck size={15} />
+            <span>Certified</span>
           </button>
 
           {hasActiveFilters && (

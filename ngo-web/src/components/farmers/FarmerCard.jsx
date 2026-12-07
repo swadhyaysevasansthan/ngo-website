@@ -1,6 +1,7 @@
 import React from 'react';
-import { MapPin, ArrowRight } from 'lucide-react';
+import { MapPin, ArrowRight, Leaf, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import CropTypeIcon from './CropTypeIcon';
 import {
   formatFarmerLocation,
   getUniqueCropTypes,
@@ -52,13 +53,15 @@ const FarmerCard = ({ farmer }) => {
         {(farmer.is_cow_based || farmer.certification_status === 'yes') && (
           <div className="flex flex-wrap gap-1.5 mt-3">
             {farmer.is_cow_based && (
-              <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                🐄 Cow-Based
+              <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-medium">
+                <Leaf size={12} />
+                Cow-Based
               </span>
             )}
             {farmer.certification_status === 'yes' && (
-              <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs font-medium">
-                ✅ Certified
+              <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs font-medium">
+                <ShieldCheck size={12} />
+                Certified
               </span>
             )}
           </div>
@@ -77,11 +80,12 @@ const FarmerCard = ({ farmer }) => {
               return (
                 <span
                   key={type}
-                  className={`border px-2.5 py-0.5 rounded-full text-xs ${
+                  className={`inline-flex items-center gap-1 border px-2.5 py-0.5 rounded-full text-xs ${
                     meta?.badgeClass || 'bg-gray-50 text-gray-700 border-gray-200'
                   }`}
                 >
-                  {meta?.icon} {type}
+                  <CropTypeIcon type={type} size={12} />
+                  {type}
                 </span>
               );
             })}

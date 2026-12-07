@@ -8,12 +8,12 @@ export const CROP_TYPES = [
 ];
 
 export const CROP_TYPE_META = {
-  Vegetables: { icon: '🥬', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  Fruits: { icon: '🍎', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
-  Cereals: { icon: '🌾', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
-  Pulses: { icon: '🫘', badgeClass: 'bg-orange-50 text-orange-700 border-orange-200' },
-  Spices: { icon: '🌶️', badgeClass: 'bg-red-50 text-red-700 border-red-200' },
-  Medicinal: { icon: '🌿', badgeClass: 'bg-teal-50 text-teal-700 border-teal-200' },
+  Vegetables: { badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  Fruits: { badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+  Cereals: { badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
+  Pulses: { badgeClass: 'bg-orange-50 text-orange-700 border-orange-200' },
+  Spices: { badgeClass: 'bg-red-50 text-red-700 border-red-200' },
+  Medicinal: { badgeClass: 'bg-teal-50 text-teal-700 border-teal-200' },
 };
 
 export const CERTIFICATION_OPTIONS = [

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { MapPin, Tractor, Leaf, Sprout } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { farmerAPI } from '../../utils/api';
 import {
@@ -280,8 +281,9 @@ const FarmerForm = ({
         {/* STRUCTURED LOCATION */}
 
         <div className="border rounded-xl p-4 bg-gray-50/50 space-y-4">
-          <h3 className="font-bold text-gray-800">
-            📍 Structured Location
+          <h3 className="font-bold text-gray-800 flex items-center gap-2">
+            <MapPin size={18} className="text-primary" />
+            <span>Structured Location</span>
           </h3>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -348,8 +350,9 @@ const FarmerForm = ({
         {/* FARM, LIVESTOCK & CERTIFICATION */}
 
         <div className="border rounded-xl p-4 bg-gray-50/50 space-y-4">
-          <h3 className="font-bold text-gray-800">
-            🚜 Farm, Livestock & Certification
+          <h3 className="font-bold text-gray-800 flex items-center gap-2">
+            <Tractor size={18} className="text-primary" />
+            <span>Farm, Livestock &amp; Certification</span>
           </h3>
 
           <div className="grid md:grid-cols-2 gap-4">
@@ -392,8 +395,9 @@ const FarmerForm = ({
                 }
                 className="w-4 h-4"
               />
-              <span className="font-medium text-gray-700">
-                🐄 Cow-Based Farming
+              <span className="font-medium text-gray-700 flex items-center gap-1.5">
+                <Leaf size={16} className="text-amber-600" />
+                <span>Cow-Based Farming</span>
               </span>
             </label>
 
@@ -1055,8 +1059,9 @@ const CropManager = ({ crops, onChange }) => {
   return (
     <div className="border rounded-xl p-4 bg-gray-50/50 space-y-4">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <h3 className="font-bold text-gray-800">
-          🌾 Crops & Harvest Schedule
+        <h3 className="font-bold text-gray-800 flex items-center gap-2">
+          <Sprout size={18} className="text-green-600" />
+          <span>Crops &amp; Harvest Schedule</span>
         </h3>
 
         <button

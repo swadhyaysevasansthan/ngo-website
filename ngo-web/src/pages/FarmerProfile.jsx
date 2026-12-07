@@ -17,13 +17,15 @@ import {
   Sprout,
   ShieldCheck,
   Tractor,
+  Leaf,
+  Clock,
 } from 'lucide-react';
 
 import { farmerAPI } from '../utils/api';
 import SEO from '../components/SEO';
+import CropTypeIcon from '../components/farmers/CropTypeIcon';
 import {
   CROP_TYPES,
-  CROP_TYPE_META,
   formatFarmerLocation,
 } from '../constants/farmerConstants';
 
@@ -228,20 +230,23 @@ const FarmerProfile = () => {
                   )}
 
                   {farmer.is_cow_based && (
-                    <span className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-sm font-medium">
-                      🐄 Cow-Based Farming
+                    <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-sm font-medium">
+                      <Leaf size={14} />
+                      Cow-Based Farming
                     </span>
                   )}
 
                   {farmer.certification_status === 'yes' && (
-                    <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full text-sm font-medium">
-                      ✅ Certified
+                    <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full text-sm font-medium">
+                      <ShieldCheck size={14} />
+                      Certified
                     </span>
                   )}
 
                   {farmer.certification_status === 'applied' && (
-                    <span className="bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-full text-sm font-medium">
-                      ⏳ Certification Applied
+                    <span className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-full text-sm font-medium">
+                      <Clock size={14} />
+                      Certification Applied
                     </span>
                   )}
 
@@ -399,16 +404,14 @@ const FarmerProfile = () => {
           </h2>
 
           <div className="grid md:grid-cols-2 gap-6">
-            {groupedCrops.map(({ type, items }) => {
-              const meta = CROP_TYPE_META[type];
-              return (
+            {groupedCrops.map(({ type, items }) => (
                 <div
                   key={type}
                   className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden"
                 >
                   <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                     <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                      <span>{meta?.icon}</span>
+                      <CropTypeIcon type={type} size={18} className="text-primary" />
                       <span>{type}</span>
                     </h3>
                     <span className="text-xs font-medium text-gray-500">
@@ -448,8 +451,7 @@ const FarmerProfile = () => {
                     </table>
                   </div>
                 </div>
-              );
-            })}
+            ))}
           </div>
         </section>
       )}
