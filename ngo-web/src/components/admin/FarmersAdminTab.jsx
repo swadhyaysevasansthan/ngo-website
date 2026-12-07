@@ -81,7 +81,7 @@ const FarmersAdminTab = () => {
     });
   };
 
-  const handleSave = async (formData) => {
+  const handleSave = async (formData, pendingFiles = {}) => {
     try {
       if (formData.id) {
         await farmerAPI.update(
@@ -93,9 +93,33 @@ const FarmersAdminTab = () => {
           'Farmer updated'
         );
       } else {
-        await farmerAPI.create(
+        const res = await farmerAPI.create(
           formData
         );
+
+        const createdId = res.data?.data?.id;
+
+        if (createdId) {
+          if (pendingFiles.profileFile) {
+            const fd = new FormData();
+            fd.append('image', pendingFiles.profileFile);
+            await farmerAPI.uploadProfileImage(createdId, fd);
+          }
+
+          if (pendingFiles.coverFile) {
+            const fd = new FormData();
+            fd.append('image', pendingFiles.coverFile);
+            await farmerAPI.uploadCoverImage(createdId, fd);
+          }
+
+          if (pendingFiles.galleryFiles?.length > 0) {
+            const fd = new FormData();
+            pendingFiles.galleryFiles.forEach((file) => {
+              fd.append('images', file);
+            });
+            await farmerAPI.uploadGallery(createdId, fd);
+          }
+        }
 
         toast.success(
           'Farmer created'

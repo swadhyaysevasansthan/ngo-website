@@ -22,11 +22,18 @@ const FarmerForm = ({
   onDelete,
 }) => {
   const [form, setForm] = useState(farmer);
-  const [, setUploading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [previewImage, setPreviewImage] = useState(null);
+  const [pendingProfile, setPendingProfile] = useState(null);
+  const [pendingCover, setPendingCover] = useState(null);
+  const [pendingGallery, setPendingGallery] = useState([]);
 
   useEffect(() => {
     setForm(farmer);
+    setPendingProfile(null);
+    setPendingCover(null);
+    setPendingGallery([]);
   }, [farmer]);
 
   const updateField = (field, value) => {
@@ -37,16 +44,14 @@ const FarmerForm = ({
   };
 
   const handleProfileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
     if (!form.id) {
-      toast.error(
-        'Please save farmer first before uploading images'
-      );
+      const previewUrl = URL.createObjectURL(file);
+      setPendingProfile({ file, previewUrl });
       return;
     }
-
-    const file = e.target.files?.[0];
-
-    if (!file) return;
 
     try {
       setUploading(true);
@@ -79,16 +84,14 @@ const FarmerForm = ({
   };
 
   const handleCoverUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
     if (!form.id) {
-      toast.error(
-        'Please save farmer first before uploading images'
-      );
+      const previewUrl = URL.createObjectURL(file);
+      setPendingCover({ file, previewUrl });
       return;
     }
-
-    const file = e.target.files?.[0];
-
-    if (!file) return;
 
     try {
       setUploading(true);
@@ -121,18 +124,20 @@ const FarmerForm = ({
   };
 
   const handleGalleryUpload = async (e) => {
-    if (!form.id) {
-      toast.error(
-        'Please save farmer first before uploading images'
-      );
-      return;
-    }
-
     const files = Array.from(
       e.target.files || []
     );
 
     if (!files.length) return;
+
+    if (!form.id) {
+      const newPending = files.map((file) => ({
+        file,
+        previewUrl: URL.createObjectURL(file),
+      }));
+      setPendingGallery((prev) => [...prev, ...newPending]);
+      return;
+    }
 
     try {
       setUploading(true);
@@ -195,10 +200,18 @@ const FarmerForm = ({
     updateField(field, updated);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    onSave(form);
+    setSaving(true);
+    try {
+      await onSave(form, {
+        profileFile: pendingProfile?.file || null,
+        coverFile: pendingCover?.file || null,
+        galleryFiles: pendingGallery.map((g) => g.file),
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -466,6 +479,11 @@ const FarmerForm = ({
           <div>
             <label className="block font-semibold mb-2">
               Profile Image
+              {uploading && (
+                <span className="text-xs font-normal text-gray-500 ml-2">
+                  Uploading...
+                </span>
+              )}
             </label>  
 
             <input
@@ -474,23 +492,33 @@ const FarmerForm = ({
               onChange={handleProfileUpload}
             />
 
-            {form.profile_image && (
+            {(pendingProfile?.previewUrl || form.profile_image) && (
               <div className="mt-3 space-y-3">
 
                 <img
-                  src={form.profile_image}
+                  src={pendingProfile?.previewUrl || form.profile_image}
                   alt=""
                   onClick={() =>
                     setPreviewImage(
-                      form.profile_image
+                      pendingProfile?.previewUrl || form.profile_image
                     )
                   }
                   className="w-32 h-32 object-cover rounded-xl cursor-pointer hover:opacity-90"
                 />
 
+                {pendingProfile && !form.id && (
+                  <p className="text-xs text-amber-700">
+                    Selected — will upload automatically when you click Save Farmer.
+                  </p>
+                )}
+
                 <button
                   type="button"
                   onClick={async () => {
+                    if (pendingProfile && !form.id) {
+                      setPendingProfile(null);
+                      return;
+                    }
                     try {
                       await farmerAPI.deleteProfileImage(
                         form.id
@@ -530,23 +558,33 @@ const FarmerForm = ({
               onChange={handleCoverUpload}
             />
 
-            {form.cover_image && (
+            {(pendingCover?.previewUrl || form.cover_image) && (
               <div className="mt-3 space-y-3">
 
                 <img
-                  src={form.cover_image}
+                  src={pendingCover?.previewUrl || form.cover_image}
                   alt=""
                   onClick={() =>
                     setPreviewImage(
-                      form.cover_image
+                      pendingCover?.previewUrl || form.cover_image
                     )
                   }
                   className="w-full h-48 object-cover rounded-xl cursor-pointer hover:opacity-90"
                 />
 
+                {pendingCover && !form.id && (
+                  <p className="text-xs text-amber-700">
+                    Selected — will upload automatically when you click Save Farmer.
+                  </p>
+                )}
+
                 <button
                   type="button"
                   onClick={async () => {
+                    if (pendingCover && !form.id) {
+                      setPendingCover(null);
+                      return;
+                    }
                     try {
                       await farmerAPI.deleteCoverImage(
                         form.id
@@ -782,6 +820,38 @@ const FarmerForm = ({
               )
             )}
 
+            {pendingGallery.map((item, index) => (
+              <div
+                key={`pending-${index}`}
+                className="relative"
+              >
+                <img
+                  src={item.previewUrl}
+                  alt=""
+                  onClick={() =>
+                    setPreviewImage(item.previewUrl)
+                  }
+                  className="w-full h-32 object-cover rounded-xl cursor-pointer"
+                />
+
+                <span className="absolute bottom-2 left-2 bg-amber-600 text-white text-[10px] px-2 py-0.5 rounded-full">
+                  Pending upload
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPendingGallery((prev) =>
+                      prev.filter((_, i) => i !== index)
+                    )
+                  }
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+
           </div>
 
         </div>
@@ -832,9 +902,10 @@ const FarmerForm = ({
 
           <button
             type="submit"
-            className="bg-primary text-white px-6 py-3 rounded-lg"
+            disabled={saving || uploading}
+            className="bg-primary text-white px-6 py-3 rounded-lg disabled:opacity-60"
           >
-            Save Farmer
+            {saving ? 'Saving...' : 'Save Farmer'}
           </button>
 
           {form.id && (
