@@ -166,23 +166,20 @@ const InnovativeFarmers = () => {
 
       {/* FILTERS */}
 
-      <section className="max-w-7xl mx-auto px-4 py-12 space-y-6">
-
-        <div className="flex flex-col md:flex-row gap-4">
+      <section className="max-w-7xl mx-auto px-4 py-10">
+        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-4 flex flex-wrap lg:flex-nowrap items-center gap-3">
           <input
             type="text"
-            placeholder="Search by farmer name, state, district, or crop (e.g. Turmeric, Nagaur)..."
+            placeholder="Search name, state, district, or crop..."
             value={search}
-            onChange={(e) =>
-              setSearch(e.target.value)
-            }
-            className="flex-1 border rounded-xl px-4 py-3 bg-white shadow-sm"
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full lg:flex-1 min-w-[200px] border rounded-xl px-4 py-2.5 text-sm bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
 
           <select
             value={selectedState}
             onChange={(e) => setSelectedState(e.target.value)}
-            className="border rounded-xl px-4 py-3 bg-white shadow-sm min-w-[200px]"
+            className="border rounded-xl px-3.5 py-2.5 text-sm bg-white min-w-[140px]"
             aria-label="Filter by state"
           >
             <option value="All">All States</option>
@@ -192,122 +189,72 @@ const InnovativeFarmers = () => {
               </option>
             ))}
           </select>
-        </div>
 
-        {/* CATEGORY / TAG FILTERS */}
-
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
-            Farming Categories
-          </p>
-          <div className="flex flex-wrap gap-2">
-
-            <button
-              onClick={() =>
-                setSelectedCategory('All')
-              }
-              className={`px-4 py-2 rounded-full text-sm transition ${selectedCategory === 'All'
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                }`}
-            >
-              All
-            </button>
-
+          <select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="border rounded-xl px-3.5 py-2.5 text-sm bg-white min-w-[155px]"
+            aria-label="Filter by category"
+          >
+            <option value="All">All Categories</option>
             {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() =>
-                  setSelectedCategory(
-                    category.name
-                  )
-                }
-                className={`px-4 py-2 rounded-full text-sm transition ${selectedCategory ===
-                    category.name
-                    ? 'bg-primary text-white shadow-sm'
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                  }`}
-              >
+              <option key={category.id} value={category.name}>
                 {category.name}
-              </button>
+              </option>
             ))}
-          </div>
-        </div>
+          </select>
 
-        {/* CROP TYPE & PRACTICE FILTERS */}
+          <select
+            value={selectedCropType}
+            onChange={(e) => setSelectedCropType(e.target.value)}
+            className="border rounded-xl px-3.5 py-2.5 text-sm bg-white min-w-[145px]"
+            aria-label="Filter by crop type"
+          >
+            <option value="All">All Crops</option>
+            {CROP_TYPES.map((cropType) => {
+              const meta = CROP_TYPE_META[cropType];
+              return (
+                <option key={cropType} value={cropType}>
+                  {meta?.icon} {cropType}
+                </option>
+              );
+            })}
+          </select>
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2 border-t border-gray-100">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
-              Crop Types Grown
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => setSelectedCropType('All')}
-                className={`px-3.5 py-1.5 rounded-full text-sm transition ${
-                  selectedCropType === 'All'
-                    ? 'bg-green-700 text-white shadow-sm'
-                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                }`}
-              >
-                All Crops
-              </button>
+          <button
+            type="button"
+            onClick={() => setCowBasedOnly((prev) => !prev)}
+            className={`px-3.5 py-2.5 rounded-xl text-sm font-medium border whitespace-nowrap transition ${
+              cowBasedOnly
+                ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            🐄 Cow-Based
+          </button>
 
-              {CROP_TYPES.map((cropType) => {
-                const meta = CROP_TYPE_META[cropType];
-                const isSelected = selectedCropType === cropType;
-                return (
-                  <button
-                    key={cropType}
-                    onClick={() => setSelectedCropType(cropType)}
-                    className={`px-3.5 py-1.5 rounded-full text-sm transition flex items-center gap-1.5 ${
-                      isSelected
-                        ? 'bg-green-700 text-white shadow-sm'
-                        : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                    }`}
-                  >
-                    <span>{meta?.icon}</span>
-                    <span>{cropType}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setCertifiedOnly((prev) => !prev)}
+            className={`px-3.5 py-2.5 rounded-xl text-sm font-medium border whitespace-nowrap transition ${
+              certifiedOnly
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            ✅ Certified
+          </button>
 
-          <div className="flex flex-wrap items-center gap-2 lg:pt-5">
+          {hasActiveFilters && (
             <button
-              onClick={() => setCowBasedOnly((prev) => !prev)}
-              className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
-                cowBasedOnly
-                  ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-              }`}
+              type="button"
+              onClick={clearAllFilters}
+              className="px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 whitespace-nowrap transition"
             >
-              🐄 Cow-Based Farming
+              Clear
             </button>
-
-            <button
-              onClick={() => setCertifiedOnly((prev) => !prev)}
-              className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
-                certifiedOnly
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-              }`}
-            >
-              ✅ Certified Only
-            </button>
-
-            {hasActiveFilters && (
-              <button
-                onClick={clearAllFilters}
-                className="px-4 py-2 rounded-full text-sm font-medium text-red-600 hover:bg-red-50 transition"
-              >
-                Clear Filters
-              </button>
-            )}
-          </div>
+          )}
         </div>
-
       </section>
 
       {/* FEATURED */}
