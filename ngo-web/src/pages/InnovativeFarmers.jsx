@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import FarmerCard from '../components/farmers/FarmerCard';
 import { farmerAPI } from '../utils/api';
+import { CROP_TYPES, CROP_TYPE_META } from '../constants/farmerConstants';
 
 const InnovativeFarmers = () => {
   const [farmers, setFarmers] = useState([]);
@@ -11,6 +12,10 @@ const InnovativeFarmers = () => {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] =
     useState('All');
+  const [selectedState, setSelectedState] = useState('All');
+  const [selectedCropType, setSelectedCropType] = useState('All');
+  const [cowBasedOnly, setCowBasedOnly] = useState(false);
+  const [certifiedOnly, setCertifiedOnly] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -38,29 +43,100 @@ const InnovativeFarmers = () => {
     }
   };
 
+  const availableStates = useMemo(() => {
+    const set = new Set();
+    farmers.forEach((f) => {
+      if (f.state && f.state.trim()) {
+        set.add(f.state.trim());
+      }
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [farmers]);
+
+  const hasActiveFilters =
+    search.trim() !== '' ||
+    selectedCategory !== 'All' ||
+    selectedState !== 'All' ||
+    selectedCropType !== 'All' ||
+    cowBasedOnly ||
+    certifiedOnly;
+
+  const clearAllFilters = () => {
+    setSearch('');
+    setSelectedCategory('All');
+    setSelectedState('All');
+    setSelectedCropType('All');
+    setCowBasedOnly(false);
+    setCertifiedOnly(false);
+  };
+
   const filteredFarmers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
     return farmers.filter((farmer) => {
+      const cropMatchInSearch =
+        Array.isArray(farmer.crops) &&
+        farmer.crops.some((c) =>
+          c?.name?.toLowerCase().includes(q)
+        );
+
       const searchMatch =
-        farmer.name
-          ?.toLowerCase()
-          .includes(search.toLowerCase()) ||
-        farmer.location
-          ?.toLowerCase()
-          .includes(search.toLowerCase());
+        !q ||
+        farmer.name?.toLowerCase().includes(q) ||
+        farmer.location?.toLowerCase().includes(q) ||
+        farmer.state?.toLowerCase().includes(q) ||
+        farmer.district?.toLowerCase().includes(q) ||
+        farmer.village?.toLowerCase().includes(q) ||
+        cropMatchInSearch;
 
       const categoryMatch =
         selectedCategory === 'All'
           ? true
           : farmer.categories?.includes(
-            selectedCategory
-          );
+              selectedCategory
+            );
 
-      return searchMatch && categoryMatch;
+      const stateMatch =
+        selectedState === 'All'
+          ? true
+          : farmer.state?.trim().toLowerCase() ===
+            selectedState.toLowerCase();
+
+      const cropTypeMatch =
+        selectedCropType === 'All'
+          ? true
+          : Array.isArray(farmer.crops) &&
+            farmer.crops.some(
+              (c) =>
+                c?.type === selectedCropType &&
+                (c.name || c.notes)
+            );
+
+      const cowBasedMatch = cowBasedOnly
+        ? Boolean(farmer.is_cow_based)
+        : true;
+
+      const certifiedMatch = certifiedOnly
+        ? farmer.certification_status === 'yes'
+        : true;
+
+      return (
+        searchMatch &&
+        categoryMatch &&
+        stateMatch &&
+        cropTypeMatch &&
+        cowBasedMatch &&
+        certifiedMatch
+      );
     });
   }, [
     farmers,
     search,
     selectedCategory,
+    selectedState,
+    selectedCropType,
+    cowBasedOnly,
+    certifiedOnly,
   ]);
 
   return (
@@ -90,49 +166,146 @@ const InnovativeFarmers = () => {
 
       {/* FILTERS */}
 
-      <section className="max-w-7xl mx-auto px-4 py-12">
+      <section className="max-w-7xl mx-auto px-4 py-12 space-y-6">
 
-        <input
-          type="text"
-          placeholder="Search farmers..."
-          value={search}
-          onChange={(e) =>
-            setSearch(e.target.value)
-          }
-          className="w-full border rounded-xl px-4 py-3 mb-6"
-        />
-
-        <div className="flex flex-wrap gap-3">
-
-          <button
-            onClick={() =>
-              setSelectedCategory('All')
+        <div className="flex flex-col md:flex-row gap-4">
+          <input
+            type="text"
+            placeholder="Search by farmer name, state, district, or crop (e.g. Turmeric, Nagaur)..."
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
             }
-            className={`px-4 py-2 rounded-full ${selectedCategory === 'All'
-                ? 'bg-primary text-white'
-                : 'bg-gray-100'
-              }`}
-          >
-            All
-          </button>
+            className="flex-1 border rounded-xl px-4 py-3 bg-white shadow-sm"
+          />
 
-          {categories.map((category) => (
+          <select
+            value={selectedState}
+            onChange={(e) => setSelectedState(e.target.value)}
+            className="border rounded-xl px-4 py-3 bg-white shadow-sm min-w-[200px]"
+            aria-label="Filter by state"
+          >
+            <option value="All">All States</option>
+            {availableStates.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* CATEGORY / TAG FILTERS */}
+
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
+            Farming Categories
+          </p>
+          <div className="flex flex-wrap gap-2">
+
             <button
-              key={category.id}
               onClick={() =>
-                setSelectedCategory(
-                  category.name
-                )
+                setSelectedCategory('All')
               }
-              className={`px-4 py-2 rounded-full ${selectedCategory ===
-                  category.name
-                  ? 'bg-primary text-white'
-                  : 'bg-gray-100'
+              className={`px-4 py-2 rounded-full text-sm transition ${selectedCategory === 'All'
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                 }`}
             >
-              {category.name}
+              All
             </button>
-          ))}
+
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                onClick={() =>
+                  setSelectedCategory(
+                    category.name
+                  )
+                }
+                className={`px-4 py-2 rounded-full text-sm transition ${selectedCategory ===
+                    category.name
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                  }`}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* CROP TYPE & PRACTICE FILTERS */}
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2 border-t border-gray-100">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
+              Crop Types Grown
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setSelectedCropType('All')}
+                className={`px-3.5 py-1.5 rounded-full text-sm transition ${
+                  selectedCropType === 'All'
+                    ? 'bg-green-700 text-white shadow-sm'
+                    : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                }`}
+              >
+                All Crops
+              </button>
+
+              {CROP_TYPES.map((cropType) => {
+                const meta = CROP_TYPE_META[cropType];
+                const isSelected = selectedCropType === cropType;
+                return (
+                  <button
+                    key={cropType}
+                    onClick={() => setSelectedCropType(cropType)}
+                    className={`px-3.5 py-1.5 rounded-full text-sm transition flex items-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-green-700 text-white shadow-sm'
+                        : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                    }`}
+                  >
+                    <span>{meta?.icon}</span>
+                    <span>{cropType}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 lg:pt-5">
+            <button
+              onClick={() => setCowBasedOnly((prev) => !prev)}
+              className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
+                cowBasedOnly
+                  ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              🐄 Cow-Based Farming
+            </button>
+
+            <button
+              onClick={() => setCertifiedOnly((prev) => !prev)}
+              className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
+                certifiedOnly
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              ✅ Certified Only
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                onClick={clearAllFilters}
+                className="px-4 py-2 rounded-full text-sm font-medium text-red-600 hover:bg-red-50 transition"
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
         </div>
 
       </section>
@@ -164,9 +337,16 @@ const InnovativeFarmers = () => {
 
       <section className="max-w-7xl mx-auto px-4 pb-20">
 
-        <h2 className="text-3xl font-bold mb-8">
-          All Farmers
-        </h2>
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-3xl font-bold">
+            All Farmers
+          </h2>
+          {!loading && (
+            <span className="text-sm text-gray-500">
+              Showing {filteredFarmers.length} {filteredFarmers.length === 1 ? 'farmer' : 'farmers'}
+            </span>
+          )}
+        </div>
 
         {loading ? (
           <div className="text-center py-12">

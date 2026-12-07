@@ -16,7 +16,11 @@ CREATE TABLE farmers (
 
     profile_image TEXT,
 
+    profile_image_public_id TEXT,
+
     cover_image TEXT,
+
+    cover_image_public_id TEXT,
 
     phone VARCHAR(50),
 
@@ -30,7 +34,31 @@ CREATE TABLE farmers (
 
     address TEXT,
 
+    state VARCHAR(100),
+
+    district VARCHAR(100),
+
+    block VARCHAR(100),
+
+    village VARCHAR(150),
+
+    village_area_type VARCHAR(100),
+
+    land_area VARCHAR(100),
+
+    desi_cow_count VARCHAR(255),
+
+    is_cow_based BOOLEAN DEFAULT FALSE,
+
+    certification_status VARCHAR(30) DEFAULT 'no',
+
+    certificate_issued_by VARCHAR(255),
+
+    farming_since VARCHAR(100),
+
     categories JSONB DEFAULT '[]',
+
+    crops JSONB DEFAULT '[]',
 
     achievements JSONB DEFAULT '[]',
 

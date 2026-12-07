@@ -139,6 +139,13 @@ export const uploadGalleryImages =
           [id]
         );
 
+      if (!farmer.rows.length) {
+        return res.status(404).json({
+          success: false,
+          message: 'Farmer not found',
+        });
+      }
+
       const existing =
         farmer.rows[0].gallery || [];
 

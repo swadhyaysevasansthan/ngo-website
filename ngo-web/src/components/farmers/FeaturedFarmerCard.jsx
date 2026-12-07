@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
+import { formatFarmerLocation } from '../../constants/farmerConstants';
 
 const FeaturedFarmerCard = ({ farmer }) => {
+  const displayLocation = formatFarmerLocation(farmer);
   return (
     <Link
       to={`/innovative-farmers/${farmer.slug}`}
@@ -37,10 +39,12 @@ const FeaturedFarmerCard = ({ farmer }) => {
           {farmer.designation}
         </p>
 
-        <div className="flex items-center gap-1 text-gray-500 text-sm mt-1">
-          <MapPin size={14} />
-          {farmer.location}
-        </div>
+        {displayLocation && (
+          <div className="flex items-center gap-1 text-gray-500 text-sm mt-1">
+            <MapPin size={14} />
+            {displayLocation}
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-1 mt-2">
 

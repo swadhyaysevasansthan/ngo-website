@@ -14,10 +14,18 @@ import {
   ArrowLeft,
   Award,
   Package,
+  Sprout,
+  ShieldCheck,
+  Tractor,
 } from 'lucide-react';
 
 import { farmerAPI } from '../utils/api';
 import SEO from '../components/SEO';
+import {
+  CROP_TYPES,
+  CROP_TYPE_META,
+  formatFarmerLocation,
+} from '../constants/farmerConstants';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
@@ -87,11 +95,44 @@ const FarmerProfile = () => {
     );
   }
 
+  const displayLocation = formatFarmerLocation(farmer);
+
+  const groupedCrops = CROP_TYPES.reduce((acc, type) => {
+    const items = (farmer.crops || []).filter(
+      (c) => c?.type === type && (c.name || c.notes)
+    );
+    if (items.length > 0) {
+      acc.push({ type, items });
+    }
+    return acc;
+  }, []);
+
+  const hasFarmDetails = Boolean(
+    farmer.state ||
+      farmer.district ||
+      farmer.block ||
+      farmer.village ||
+      farmer.village_area_type ||
+      farmer.land_area ||
+      farmer.desi_cow_count ||
+      farmer.is_cow_based ||
+      (farmer.certification_status && farmer.certification_status !== 'no') ||
+      farmer.certificate_issued_by ||
+      farmer.farming_since
+  );
+
+  const certificationLabel =
+    farmer.certification_status === 'yes'
+      ? 'Certified'
+      : farmer.certification_status === 'applied'
+        ? 'Applied'
+        : 'Not Certified';
+
   return (
     <div>
       <SEO
         title={farmer ? `${farmer.name} | Innovative Farmers | Swadhyay Seva Foundation` : undefined}
-        description={farmer ? `${farmer.name} from ${farmer.location || 'India'} - Discover their sustainable practices, innovative natural farming techniques, and inspiring achievements.` : undefined}
+        description={farmer ? `${farmer.name} from ${displayLocation || 'India'} - Discover their sustainable practices, innovative natural farming techniques, and inspiring achievements.` : undefined}
         image={farmer?.profile_image || farmer?.cover_image}
       />
 
@@ -166,10 +207,10 @@ const FarmerProfile = () => {
                   </p>
                 )}
 
-                {farmer.location && (
+                {displayLocation && (
                   <div className="flex items-center gap-2 text-gray-500 mb-4">
                     <MapPin size={18} />
-                    {farmer.location}
+                    {displayLocation}
                   </div>
                 )}
 
@@ -184,6 +225,24 @@ const FarmerProfile = () => {
                         {category}
                       </span>
                     )
+                  )}
+
+                  {farmer.is_cow_based && (
+                    <span className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-sm font-medium">
+                      🐄 Cow-Based Farming
+                    </span>
+                  )}
+
+                  {farmer.certification_status === 'yes' && (
+                    <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full text-sm font-medium">
+                      ✅ Certified
+                    </span>
+                  )}
+
+                  {farmer.certification_status === 'applied' && (
+                    <span className="bg-blue-50 text-blue-800 border border-blue-200 px-3 py-1 rounded-full text-sm font-medium">
+                      ⏳ Certification Applied
+                    </span>
                   )}
 
                 </div>
@@ -217,6 +276,183 @@ const FarmerProfile = () => {
 
           </section>
         )}
+
+      {/* FARM & PRACTICES OVERVIEW */}
+
+      {hasFarmDetails && (
+        <section className="max-w-7xl mx-auto px-4 pt-12 pb-6">
+          <h2 className="text-3xl font-bold mb-6 flex items-center gap-3">
+            <Tractor className="text-primary" />
+            Farm &amp; Practices Overview
+          </h2>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {(farmer.village || farmer.block || farmer.district || farmer.state) && (
+              <div className="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                  Location Details
+                </p>
+                <div className="space-y-1 text-sm text-gray-700">
+                  {farmer.village && (
+                    <p><span className="font-medium">Village:</span> {farmer.village}</p>
+                  )}
+                  {farmer.block && (
+                    <p><span className="font-medium">Block:</span> {farmer.block}</p>
+                  )}
+                  {farmer.district && (
+                    <p><span className="font-medium">District:</span> {farmer.district}</p>
+                  )}
+                  {farmer.state && (
+                    <p><span className="font-medium">State:</span> {farmer.state}</p>
+                  )}
+                  {farmer.village_area_type && (
+                    <p><span className="font-medium">Terrain:</span> {farmer.village_area_type}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {(farmer.land_area || farmer.farming_since) && (
+              <div className="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                  Land &amp; Experience
+                </p>
+                <div className="space-y-2 text-sm text-gray-700">
+                  {farmer.land_area && (
+                    <p>
+                      <span className="font-medium">Land Holding:</span>{' '}
+                      <span className="text-gray-900 font-semibold">{farmer.land_area}</span>
+                    </p>
+                  )}
+                  {farmer.farming_since && (
+                    <p>
+                      <span className="font-medium">Farming Since:</span>{' '}
+                      <span className="text-gray-900 font-semibold">{farmer.farming_since}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {(farmer.is_cow_based || farmer.desi_cow_count) && (
+              <div className="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+                <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                  Cow-Based Farming
+                </p>
+                <div className="space-y-2 text-sm text-gray-700">
+                  <p>
+                    <span className="font-medium">Cow-Based:</span>{' '}
+                    <span className={`font-semibold ${farmer.is_cow_based ? 'text-amber-700' : 'text-gray-600'}`}>
+                      {farmer.is_cow_based ? 'Yes' : 'No'}
+                    </span>
+                  </p>
+                  {farmer.desi_cow_count && (
+                    <p>
+                      <span className="font-medium">Desi Cows:</span>{' '}
+                      <span className="text-gray-900 font-semibold">{farmer.desi_cow_count}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div className="bg-white rounded-2xl shadow-md p-6 border border-gray-100">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2 flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-emerald-600" />
+                Certification
+              </p>
+              <div className="space-y-2 text-sm text-gray-700">
+                <p>
+                  <span className="font-medium">Status:</span>{' '}
+                  <span
+                    className={`font-semibold ${
+                      farmer.certification_status === 'yes'
+                        ? 'text-emerald-700'
+                        : farmer.certification_status === 'applied'
+                          ? 'text-blue-700'
+                          : 'text-gray-600'
+                    }`}
+                  >
+                    {certificationLabel}
+                  </span>
+                </p>
+                {farmer.certificate_issued_by &&
+                  farmer.certificate_issued_by.toLowerCase() !== 'no' && (
+                    <p>
+                      <span className="font-medium">Issued By:</span>{' '}
+                      <span className="text-gray-900">{farmer.certificate_issued_by}</span>
+                    </p>
+                  )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* CROPS & HARVEST SCHEDULE */}
+
+      {groupedCrops.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 py-12">
+          <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
+            <Sprout className="text-green-600" />
+            Crops &amp; Harvest Schedule
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {groupedCrops.map(({ type, items }) => {
+              const meta = CROP_TYPE_META[type];
+              return (
+                <div
+                  key={type}
+                  className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden"
+                >
+                  <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                    <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+                      <span>{meta?.icon}</span>
+                      <span>{type}</span>
+                    </h3>
+                    <span className="text-xs font-medium text-gray-500">
+                      {items.length} {items.length === 1 ? 'crop' : 'crops'}
+                    </span>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left">
+                      <thead className="text-xs uppercase text-gray-500 bg-gray-50/60 border-b">
+                        <tr>
+                          <th className="px-5 py-3 font-semibold">Crop</th>
+                          <th className="px-5 py-3 font-semibold">Output</th>
+                          <th className="px-5 py-3 font-semibold">Harvest Month</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {items.map((crop, idx) => (
+                          <tr key={idx} className="hover:bg-gray-50/50">
+                            <td className="px-5 py-3 font-medium text-gray-900">
+                              <div>{crop.name || '—'}</div>
+                              {crop.notes && (
+                                <div className="text-xs text-gray-500 font-normal mt-0.5">
+                                  {crop.notes}
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-5 py-3 text-gray-700">
+                              {crop.output || '—'}
+                            </td>
+                            <td className="px-5 py-3 text-gray-700">
+                              {crop.harvest_month || '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ACHIEVEMENTS */}
 

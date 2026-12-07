@@ -3,12 +3,24 @@ import { toast } from 'react-toastify';
 import { farmerAPI } from '../../utils/api';
 import FarmerForm from './FarmerForm';
 import FarmerCategoriesPanel from './FarmerCategoriesPanel';
+import { formatFarmerLocation } from '../../constants/farmerConstants';
 
 const emptyFarmer = {
   name: '',
   slug: '',
   designation: '',
   location: '',
+  state: '',
+  district: '',
+  block: '',
+  village: '',
+  village_area_type: '',
+  land_area: '',
+  desi_cow_count: '',
+  is_cow_based: false,
+  certification_status: 'no',
+  certificate_issued_by: '',
+  farming_since: '',
   short_bio: '',
   detailed_bio: '',
 
@@ -23,6 +35,7 @@ const emptyFarmer = {
   address: '',
 
   categories: [],
+  crops: [],
   products: [],
   achievements: [],
   gallery: [],
@@ -217,13 +230,15 @@ const FarmersAdminTab = () => {
             <div className="space-y-3">
 
               {farmers
-                .filter((farmer) =>
-                  farmer.name
-                    ?.toLowerCase()
-                    .includes(
-                      search.toLowerCase()
-                    )
-                )
+                .filter((farmer) => {
+                  const q = search.toLowerCase();
+                  return (
+                    farmer.name?.toLowerCase().includes(q) ||
+                    farmer.state?.toLowerCase().includes(q) ||
+                    farmer.district?.toLowerCase().includes(q) ||
+                    farmer.location?.toLowerCase().includes(q)
+                  );
+                })
                 .map((farmer) => (
                   <div
                     key={
@@ -251,9 +266,7 @@ const FarmersAdminTab = () => {
                         </div>
 
                         <div className="text-sm text-gray-500">
-                          {
-                            farmer.location
-                          }
+                          {formatFarmerLocation(farmer)}
                         </div>
                       </div>
 
@@ -266,14 +279,15 @@ const FarmersAdminTab = () => {
                   </div>
                 ))}
 
-              {!farmers.filter(
-                (farmer) =>
-                  farmer.name
-                    ?.toLowerCase()
-                    .includes(
-                      search.toLowerCase()
-                    )
-              ).length && (
+              {!farmers.filter((farmer) => {
+                const q = search.toLowerCase();
+                return (
+                  farmer.name?.toLowerCase().includes(q) ||
+                  farmer.state?.toLowerCase().includes(q) ||
+                  farmer.district?.toLowerCase().includes(q) ||
+                  farmer.location?.toLowerCase().includes(q)
+                );
+              }).length && (
                 <div className="text-gray-400 text-sm">
                   No farmers found.
                 </div>

@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { farmerAPI } from '../../utils/api';
+import {
+  CROP_TYPES,
+  CERTIFICATION_OPTIONS,
+  INDIAN_STATES,
+} from '../../constants/farmerConstants';
 
 const generateSlug = (text = '') => {
   return text
@@ -211,21 +216,23 @@ const FarmerForm = ({
         <div className="grid md:grid-cols-2 gap-4">
 
         <input
-        type="text"
-        placeholder="Name"
-        value={form.name || ''}
-        onChange={(e) => {
+          type="text"
+          placeholder="Name"
+          required
+          value={form.name || ''}
+          onChange={(e) => {
             const value = e.target.value;
 
             updateField('name', value);
 
             if (!form.id) {
-            updateField(
+              updateField(
                 'slug',
                 generateSlug(value)
-            );
+              );
             }
-        }}
+          }}
+          className="border rounded-lg px-4 py-3"
         />
 
           <input
@@ -258,7 +265,7 @@ const FarmerForm = ({
 
           <input
             type="text"
-            placeholder="Location"
+            placeholder="Location (Display, e.g. Nagaur, Rajasthan)"
             value={form.location || ''}
             onChange={(e) =>
               updateField(
@@ -268,6 +275,152 @@ const FarmerForm = ({
             }
             className="border rounded-lg px-4 py-3"
           />
+        </div>
+
+        {/* STRUCTURED LOCATION */}
+
+        <div className="border rounded-xl p-4 bg-gray-50/50 space-y-4">
+          <h3 className="font-bold text-gray-800">
+            📍 Structured Location
+          </h3>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <input
+                type="text"
+                list="indian-states-list"
+                placeholder="State (e.g. Rajasthan)"
+                value={form.state || ''}
+                onChange={(e) =>
+                  updateField('state', e.target.value)
+                }
+                className="w-full border rounded-lg px-4 py-3 bg-white"
+              />
+              <datalist id="indian-states-list">
+                {INDIAN_STATES.map((st) => (
+                  <option key={st} value={st} />
+                ))}
+              </datalist>
+            </div>
+
+            <input
+              type="text"
+              placeholder="District"
+              value={form.district || ''}
+              onChange={(e) =>
+                updateField('district', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            />
+
+            <input
+              type="text"
+              placeholder="Block / Tehsil"
+              value={form.block || ''}
+              onChange={(e) =>
+                updateField('block', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            />
+
+            <input
+              type="text"
+              placeholder="Village"
+              value={form.village || ''}
+              onChange={(e) =>
+                updateField('village', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            />
+
+            <input
+              type="text"
+              placeholder="Village Area / Terrain (e.g. Maidaani)"
+              value={form.village_area_type || ''}
+              onChange={(e) =>
+                updateField('village_area_type', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white md:col-span-2 lg:col-span-2"
+            />
+          </div>
+        </div>
+
+        {/* FARM, LIVESTOCK & CERTIFICATION */}
+
+        <div className="border rounded-xl p-4 bg-gray-50/50 space-y-4">
+          <h3 className="font-bold text-gray-800">
+            🚜 Farm, Livestock & Certification
+          </h3>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <input
+              type="text"
+              placeholder="Land Area (e.g. 45 Bigha, 8 acres)"
+              value={form.land_area || ''}
+              onChange={(e) =>
+                updateField('land_area', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            />
+
+            <input
+              type="text"
+              placeholder="Farming Since (e.g. 2016, Since 50 years)"
+              value={form.farming_since || ''}
+              onChange={(e) =>
+                updateField('farming_since', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            />
+
+            <input
+              type="text"
+              placeholder="Desi Cow Counts (e.g. 5, 4 cows & 2 bulls)"
+              value={form.desi_cow_count || ''}
+              onChange={(e) =>
+                updateField('desi_cow_count', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            />
+
+            <label className="flex items-center gap-3 border rounded-lg px-4 py-3 bg-white cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(form.is_cow_based)}
+                onChange={(e) =>
+                  updateField('is_cow_based', e.target.checked)
+                }
+                className="w-4 h-4"
+              />
+              <span className="font-medium text-gray-700">
+                🐄 Cow-Based Farming
+              </span>
+            </label>
+
+            <select
+              value={form.certification_status || 'no'}
+              onChange={(e) =>
+                updateField('certification_status', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            >
+              {CERTIFICATION_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  Certification: {opt.label}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="text"
+              placeholder="Certificate Issued By (e.g. PGS India, RSOCA)"
+              value={form.certificate_issued_by || ''}
+              onChange={(e) =>
+                updateField('certificate_issued_by', e.target.value)
+              }
+              className="border rounded-lg px-4 py-3 bg-white"
+            />
+          </div>
         </div>
 
         {/* SHORT BIO */}
@@ -512,6 +665,15 @@ const FarmerForm = ({
         <CategorySelector
           form={form}
           updateField={updateField}
+        />
+
+        {/* CROPS & HARVEST SCHEDULE */}
+
+        <CropManager
+          crops={form.crops || []}
+          onChange={(updatedCrops) =>
+            updateField('crops', updatedCrops)
+          }
         />
 
         {/* PRODUCTS */}
@@ -858,6 +1020,135 @@ const DynamicArrayField = ({
       
     </div>
     
+  );
+};
+
+const CropManager = ({ crops, onChange }) => {
+  const addCrop = (defaultType = 'Vegetables') => {
+    onChange([
+      ...(crops || []),
+      {
+        type: defaultType,
+        name: '',
+        output: '',
+        harvest_month: '',
+        notes: '',
+      },
+    ]);
+  };
+
+  const updateCrop = (index, key, value) => {
+    const updated = [...(crops || [])];
+    updated[index] = {
+      ...updated[index],
+      [key]: value,
+    };
+    onChange(updated);
+  };
+
+  const removeCrop = (index) => {
+    const updated = [...(crops || [])];
+    updated.splice(index, 1);
+    onChange(updated);
+  };
+
+  return (
+    <div className="border rounded-xl p-4 bg-gray-50/50 space-y-4">
+      <div className="flex flex-wrap justify-between items-center gap-2">
+        <h3 className="font-bold text-gray-800">
+          🌾 Crops & Harvest Schedule
+        </h3>
+
+        <button
+          type="button"
+          onClick={() => addCrop('Vegetables')}
+          className="bg-primary text-white text-sm px-3 py-1.5 rounded-lg hover:opacity-90"
+        >
+          + Add Crop
+        </button>
+      </div>
+
+      {(!crops || crops.length === 0) ? (
+        <p className="text-sm text-gray-500">
+          No crops added yet. Click "+ Add Crop" to add Vegetables, Fruits, Cereals, Pulses, Spices, or Medicinal plants.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {crops.map((crop, index) => (
+            <div
+              key={index}
+              className="bg-white border rounded-xl p-3 space-y-2"
+            >
+              <div className="grid md:grid-cols-4 gap-2">
+                <select
+                  value={crop.type || 'Vegetables'}
+                  onChange={(e) =>
+                    updateCrop(index, 'type', e.target.value)
+                  }
+                  className="border rounded-lg px-3 py-2 text-sm"
+                >
+                  {CROP_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+
+                <input
+                  type="text"
+                  placeholder="Crop Name (e.g. Onion, Wheat 1482)"
+                  value={crop.name || ''}
+                  onChange={(e) =>
+                    updateCrop(index, 'name', e.target.value)
+                  }
+                  className="border rounded-lg px-3 py-2 text-sm"
+                />
+
+                <input
+                  type="text"
+                  placeholder="Output (e.g. 100 quin, 500 kg)"
+                  value={crop.output || ''}
+                  onChange={(e) =>
+                    updateCrop(index, 'output', e.target.value)
+                  }
+                  className="border rounded-lg px-3 py-2 text-sm"
+                />
+
+                <input
+                  type="text"
+                  placeholder="Harvest Month (e.g. May-June)"
+                  value={crop.harvest_month || ''}
+                  onChange={(e) =>
+                    updateCrop(index, 'harvest_month', e.target.value)
+                  }
+                  className="border rounded-lg px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="flex gap-2 items-center">
+                <input
+                  type="text"
+                  placeholder="Optional notes (e.g. All seasonal vegetables in small quantities)"
+                  value={crop.notes || ''}
+                  onChange={(e) =>
+                    updateCrop(index, 'notes', e.target.value)
+                  }
+                  className="flex-1 border rounded-lg px-3 py-1.5 text-sm"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => removeCrop(index)}
+                  className="text-red-500 text-sm px-2 py-1 hover:bg-red-50 rounded"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 
