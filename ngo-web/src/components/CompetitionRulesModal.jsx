@@ -183,7 +183,7 @@ export default function CompetitionRulesModal({open, onClose, competition, onAgr
                                                 Agreement to Rules & Regulations
                                             </p>
                                             <p>
-                                                By clicking Agree, you confirm that your school accepts all rules and regulations, including the ownership and assignment of artwork rights to Swadhyay Seva Foundation.
+                                                By clicking Agree, you confirm that your school accepts all rules and regulations.
                                             </p>
                                         </div>
                                         <button

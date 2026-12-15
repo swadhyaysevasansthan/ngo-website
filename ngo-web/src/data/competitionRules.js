@@ -139,7 +139,7 @@ export const competitionRules = {
       },
 
       {
-        title: "15. Submission Ownership",
+        title: "15. Submission Permissions",
         points: [
           "By submitting any drawing, painting, sketch, or other artwork (collectively, the “Submissions”) to Swadhyay Seva Foundation (the “Foundation”), each participating school on behalf of participating student irrevocably and unconditionally assigns, transfers, and conveys to the Foundation all right, title, and interest, for the full term of such rights and any renewals or extensions thereof. Upon submission, the Submissions shall become the sole and exclusive property of the Foundation, and neither the participating school nor the student, nor any person claiming through them, shall retain any right, title, interest, claim, or lien of any nature whatsoever in the Submissions.",
           "The Foundation shall be entitled, at its sole discretion and without any further consent, notice, attribution, or payment of any royalty, fee, or other consideration, to use, reproduce, publish, display, exhibit, adapt, modify, distribute, sell, license, sub-license, or otherwise exploit the Submissions, in whole or in part, in any form, medium, or manner now known or hereafter devised, for any purpose whatsoever, including commercial, promotional, educational, and charitable purposes.",

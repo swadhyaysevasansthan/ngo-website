@@ -1082,11 +1082,8 @@ const PaintingRegistrationForm = () => {
                         }}
                         className="font-bold text-orange-600 hover:text-orange-800 underline inline"
                       >
-                        Painting Competition Rules & Regulations
+                        Painting Competition Rules & Regulations.
                       </button>
-                      <span>
-                        , including the unconditional transfer and assignment of all artwork rights, title, and ownership to Swadhyay Seva Foundation on behalf of the participating school and students.
-                      </span>
                       <span className="text-red-500 font-bold ml-1">*</span>
                     </div>
                   </label>
