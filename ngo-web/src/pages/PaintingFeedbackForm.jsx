@@ -4,6 +4,8 @@ import { toast } from 'react-toastify';
 import { schoolRegistrationAPI } from '../utils/api';
 import Card from '../components/Card1';
 import Button from '../components/Button1';
+import CompetitionRulesModal from '../components/CompetitionRulesModal';
+import { competitionRules } from '../data/competitionRules';
 
 const QUESTIONS = [
   {
@@ -37,6 +39,7 @@ const PaintingFeedbackForm = () => {
   const [tokenError, setTokenError] = useState(null);
   const [schoolInfo, setSchoolInfo] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const [showRulesModal, setShowRulesModal] = useState(false);
 
   const [formData, setFormData] = useState({
     overallExperience: '',
@@ -265,83 +268,95 @@ const PaintingFeedbackForm = () => {
             )}
           </Card>
 
-          {/* Rules & Regulations + Agreement */}
-          <Card className="p-6 shadow-sm border border-amber-200 bg-amber-50/40">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">
-              Painting Competition Rules &amp; Regulations
-            </h2>
-            <p className="text-sm text-gray-700 mb-3">
-              Read the full rules:{' '}
-              <a
-                href="https://www.swadhyayseva.org/sneac2026-27"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-semibold underline hover:text-green-800"
-              >
-                https://www.swadhyayseva.org/sneac2026-27
-              </a>
-            </p>
-
-            <div className="bg-white rounded-xl border border-amber-200 p-4 text-sm text-gray-700 space-y-2 mb-5">
-              <p className="font-semibold text-gray-900">Key points:</p>
-              <ul className="list-disc pl-5 space-y-1">
-                <li>Classes: Primary (3rd–5th) and Secondary (6th–8th), judged separately.</li>
-                <li>Theme: Environment &amp; Sustainability. A3 paper only; any medium.</li>
-                <li>Not allowed: digital, AI-generated, printed, traced or copied artwork.</li>
-                <li>Each school selects Top 5 Primary + Top 5 Secondary (10 entries) for National evaluation.</li>
-                <li>Scanned copies/PDFs to be submitted digitally; original paintings to be couriered to the Foundation.</li>
-                <li>Minimum 4 GPS-enabled photographs and 1 video per group.</li>
-                <li>Participation is free of cost.</li>
-              </ul>
-
-              <div className="pt-3 border-t border-gray-100">
-                <p className="font-semibold text-gray-900 mb-1">
-                  Submission Permissions (Rule 15):
-                </p>
-                <p className="text-xs leading-relaxed text-gray-600">
-                  By submitting artwork to Swadhyay Seva Foundation, each participating school, on behalf of the participating students, irrevocably assigns and transfers to the Foundation all right, title and ownership of the artworks. The Foundation may use, reproduce, publish, display, adapt and distribute the artworks for any purpose, including promotional, educational, charitable and commercial purposes, without any further consent, attribution or payment. The school confirms the artworks are the original work of the students and that it has the authority to grant these rights.
-                </p>
-              </div>
-            </div>
-
-            <label
-              className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                formData.rulesAgreed
-                  ? 'bg-green-50 border-primary'
-                  : 'bg-white border-gray-300 hover:bg-gray-50'
+          {/* RULES & REGULATIONS AGREEMENT */}
+          <Card className="p-6 shadow-sm">
+            <div
+              className={`p-5 rounded-2xl border transition-all ${
+                errors.rulesAgreed
+                  ? 'bg-red-50/70 border-red-300 ring-2 ring-red-100'
+                  : formData.rulesAgreed
+                    ? 'bg-emerald-50/60 border-emerald-300'
+                    : 'bg-orange-50/60 border-orange-200'
               }`}
             >
-              <input
-                type="checkbox"
-                checked={formData.rulesAgreed}
-                onChange={(e) => {
-                  setFormData((prev) => ({ ...prev, rulesAgreed: e.target.checked }));
-                  setErrors((prev) => ({ ...prev, rulesAgreed: null }));
-                }}
-                className="mt-1 w-5 h-5 text-primary accent-green-700 rounded"
-              />
-              <span className="text-sm md:text-base font-semibold text-gray-900">
-                I confirm that I have read and agree to the Painting Competition Rules &amp; Regulations.{' '}
-                <span className="text-red-500">*</span>
-              </span>
-            </label>
-            {errors.rulesAgreed && (
-              <p className="text-red-600 text-sm mt-2">{errors.rulesAgreed}</p>
-            )}
-          </Card>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-200/80 mb-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">📜</span>
+                  <h3 className="text-base font-bold text-gray-900">
+                    Rules &amp; Regulations Agreement
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowRulesModal(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 hover:text-orange-900 bg-white border border-orange-300 px-3.5 py-2 rounded-xl shadow-sm hover:bg-orange-50 transition w-fit"
+                >
+                  📖 Read Painting Competition Rules
+                </button>
+              </div>
 
-          <div className="flex justify-end">
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={submitting}
-              className="w-full md:w-auto px-8 py-3 text-base font-semibold"
-            >
-              {submitting ? 'Submitting...' : 'Submit Feedback & Approve Rules'}
-            </Button>
-          </div>
+              <label className="flex items-start gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  id="rulesAgreed"
+                  name="rulesAgreed"
+                  checked={formData.rulesAgreed}
+                  onChange={(e) => {
+                    setFormData((prev) => ({ ...prev, rulesAgreed: e.target.checked }));
+                    if (errors.rulesAgreed) {
+                      setErrors((prev) => ({ ...prev, rulesAgreed: null }));
+                    }
+                  }}
+                  className="mt-1 w-5 h-5 text-orange-600 rounded border-gray-300 focus:ring-orange-500 cursor-pointer flex-shrink-0"
+                />
+                <div className="text-sm text-gray-700 leading-relaxed">
+                  <span>I confirm that I have read and agree to the </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShowRulesModal(true);
+                    }}
+                    className="font-bold text-orange-600 hover:text-orange-800 underline inline"
+                  >
+                    Painting Competition Rules &amp; Regulations.
+                  </button>
+                  <span className="text-red-500 font-bold ml-1">*</span>
+                </div>
+              </label>
+
+              {errors.rulesAgreed && (
+                <p className="mt-2 text-xs font-semibold text-red-600 flex items-center gap-1">
+                  ⚠️ {errors.rulesAgreed}
+                </p>
+              )}
+            </div>
+
+            <div className="pt-5">
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="w-full md:w-auto"
+              >
+                {submitting ? 'Submitting...' : 'Submit Feedback & Approve Rules'}
+              </Button>
+            </div>
+          </Card>
         </form>
       </div>
+
+      <CompetitionRulesModal
+        open={showRulesModal}
+        onClose={() => setShowRulesModal(false)}
+        competition={competitionRules.painting}
+        showAgreeButton={true}
+        onAgree={() => {
+          setFormData((prev) => ({ ...prev, rulesAgreed: true }));
+          if (errors.rulesAgreed) {
+            setErrors((prev) => ({ ...prev, rulesAgreed: null }));
+          }
+        }}
+      />
     </div>
   );
 };
