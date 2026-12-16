@@ -21,6 +21,7 @@ import {
   fixSchoolEmails,
   sendPaintingFeedbackEmails,
   listPaintingFeedbackResponses,
+  deletePaintingFeedbackResponse,
 } from '../controllers/paintingFeedbackController.js';
 
 
@@ -353,6 +354,14 @@ router.get(
   '/admin/painting-feedback/responses',
   verifyAdmin,
   listPaintingFeedbackResponses
+);
+
+router.delete(
+  '/admin/painting-feedback/responses/:id',
+  verifyAdmin,
+  param('id').isInt({ min: 1 }).withMessage('Invalid feedback ID'),
+  validateRequest,
+  deletePaintingFeedbackResponse
 );
 
 router.patch(

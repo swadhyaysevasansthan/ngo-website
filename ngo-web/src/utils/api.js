@@ -232,6 +232,9 @@ export const schoolRegistrationAPI = {
 
   listPaintingFeedbackResponses: () =>
     apiClient.get('/school-registration/admin/painting-feedback/responses'),
+
+  deletePaintingFeedbackResponse: (id) =>
+    apiClient.delete(`/school-registration/admin/painting-feedback/responses/${id}`),
 };
 
 

@@ -543,3 +543,75 @@ export const listPaintingFeedbackResponses = async (req, res) => {
     });
   }
 };
+
+// ─── Admin: Delete/reset feedback so school can reopen link and resubmit ────
+
+export const deletePaintingFeedbackResponse = async (req, res) => {
+  const { id } = req.params;
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const existingRes = await client.query(
+      `SELECT id, request_id
+       FROM school_painting_feedback
+       WHERE id = $1
+       FOR UPDATE`,
+      [id]
+    );
+
+    if (existingRes.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({
+        success: false,
+        message: 'Feedback response not found.',
+      });
+    }
+
+    const { request_id: requestId } = existingRes.rows[0];
+
+    // Clear submitted answers & timestamp, but preserve token and email send history
+    // so the school's existing link can be reopened immediately.
+    await client.query(
+      `UPDATE school_painting_feedback
+       SET overall_experience = NULL,
+           rules_clarity = NULL,
+           foundation_support = NULL,
+           participate_again = NULL,
+           testimonial = NULL,
+           rules_agreed = false,
+           submitted_at = NULL,
+           updated_at = NOW()
+       WHERE id = $1`,
+      [id]
+    );
+
+    await client.query(
+      `UPDATE school_competition_registrations
+       SET rules_agreed = false,
+           rules_agreed_at = NULL,
+           updated_at = NOW()
+       WHERE request_id = $1
+         AND competition_type = 'painting'`,
+      [requestId]
+    );
+
+    await client.query('COMMIT');
+
+    return res.json({
+      success: true,
+      message: 'Feedback deleted and rules agreement reset. The school can now reopen their link to submit again.',
+    });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error('Delete painting feedback response error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to delete feedback response.',
+      error: error.message,
+    });
+  } finally {
+    client.release();
+  }
+};
