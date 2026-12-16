@@ -2149,7 +2149,7 @@ export const paintingFeedbackRulesEmailTemplate = ({ schoolName, feedbackLink })
 
               <div class="cta-box">
                 <p style="margin: 0 0 8px 0; font-weight: 600; color: #14532d;">Fill the form here:</p>
-                <a href="${feedbackLink}" class="cta-btn">Open Feedback &amp; Rules Form</a>
+                <a href="${feedbackLink}" class="cta-btn">Open Feedback Form</a>
                 <p class="link-fallback">
                   Or copy and paste this link in your browser:<br />
                   <a href="${feedbackLink}" style="color: #166534;">${feedbackLink}</a>
