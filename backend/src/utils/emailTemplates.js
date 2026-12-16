@@ -2017,3 +2017,185 @@ http://www.swadhyayseva.org
 `,
   };
 };
+
+export const paintingFeedbackRulesEmailTemplate = ({ schoolName, feedbackLink }) => {
+  return {
+    subject: 'Feedback Form – SNEPC 2026–27',
+    html: `
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <title>Feedback Form – SNEPC 2026–27</title>
+        <style>
+          body {
+            margin: 0;
+            padding: 0;
+            background-color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            color: #111827;
+          }
+          .wrapper {
+            width: 100%;
+            padding: 24px 12px;
+            background-color: #f3f4f6;
+          }
+          .container {
+            max-width: 620px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+          }
+          .header {
+            padding: 24px 28px;
+            background: linear-gradient(135deg, #2f855a 0%, #166534 60%, #14532d 100%);
+            color: #ffffff;
+          }
+          .header-title {
+            margin: 0;
+            font-size: 16px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #dcfce7;
+          }
+          .header-subtitle {
+            margin: 6px 0 0 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+          }
+          .content {
+            padding: 28px;
+          }
+          p {
+            margin: 0 0 14px 0;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #374151;
+          }
+          .school-badge {
+            display: inline-block;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+          }
+          .cta-box {
+            margin: 22px 0;
+            padding: 20px;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            text-align: center;
+          }
+          .cta-btn {
+            display: inline-block;
+            background-color: #166534;
+            color: #ffffff !important;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 12px 26px;
+            border-radius: 8px;
+            margin-top: 8px;
+          }
+          .link-fallback {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #4b5563;
+            word-break: break-all;
+          }
+          .signature {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #374151;
+          }
+          .footer {
+            padding: 16px 28px;
+            background-color: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            font-size: 12px;
+            color: #6b7280;
+            text-align: center;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="wrapper">
+          <div class="container">
+            <div class="header">
+              <p class="header-title">Swadhyay Seva Foundation</p>
+              <h1 class="header-subtitle">Feedback Form – SNEPC 2026–27</h1>
+            </div>
+            <div class="content">
+              ${schoolName ? `<div class="school-badge">School: ${schoolName}</div>` : ''}
+              <p>Dear Principal / Teacher Coordinator,</p>
+              <p>Greetings from Swadhyay Seva Foundation!</p>
+              <p>
+                Thank you for your school's participation in the <strong>Swadhyay National Environment Painting Competition (SNEPC) 2026–27</strong>. We truly appreciate the effort of your students and teachers.
+              </p>
+              <p>
+                To complete the process, we request you to fill out a short feedback form (takes only 2 minutes).
+              </p>
+
+              <div class="cta-box">
+                <p style="margin: 0 0 8px 0; font-weight: 600; color: #14532d;">Fill the form here:</p>
+                <a href="${feedbackLink}" class="cta-btn">Open Feedback &amp; Rules Form</a>
+                <p class="link-fallback">
+                  Or copy and paste this link in your browser:<br />
+                  <a href="${feedbackLink}" style="color: #166534;">${feedbackLink}</a>
+                </p>
+              </div>
+
+              <p>
+                As soon as we receive your response, we will send the <strong>E-Certificates</strong> for all participating students to your registered email address.
+              </p>
+              <p>Thank you for your support!</p>
+
+              <div class="signature">
+                <strong>Dr. Manish Goel</strong><br />
+                Founder President<br />
+                Swadhyay Seva Foundation<br />
+                📞 +91 9599224323<br />
+                🌐 <a href="https://www.swadhyayseva.org" style="color: #166534;">www.swadhyayseva.org</a>
+              </div>
+            </div>
+            <div class="footer">
+              Swadhyay Seva Foundation • www.swadhyayseva.org
+            </div>
+          </div>
+        </div>
+      </body>
+      </html>
+    `,
+    text: `Dear Principal / Teacher Coordinator,
+
+Greetings from Swadhyay Seva Foundation!
+
+Thank you for your school's participation in the Swadhyay National Environment Painting Competition (SNEPC) 2026–27. We truly appreciate the effort of your students and teachers.
+
+To complete the process, we request you to fill out a short feedback form (takes only 2 minutes).
+
+Fill the form here: ${feedbackLink}
+
+As soon as we receive your response, we will send the E-Certificates for all participating students to your registered email address.
+
+Thank you for your support!
+
+Dr. Manish Goel
+Founder President
+Swadhyay Seva Foundation
+📞 +91 9599224323
+🌐 www.swadhyayseva.org
+`,
+  };
+};

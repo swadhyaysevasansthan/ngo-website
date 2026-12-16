@@ -8,6 +8,7 @@ import RegistrationsPanel from './RegistrationsPanel';
 import RegistrationDetailsModal from './RegistrationDetailsModal';
 import DateAllotmentModal from './DateAllotmentModal';
 import RejectRequestModal from './RejectRequestModal';
+import PaintingFeedbackEmailPanel from './PaintingFeedbackEmailPanel';
 
 // 🔥 SNEAC Admin Panel — orchestrator only.
 // All data/mutations live in useSneacAdmin(); all heavy rendering lives in
@@ -21,6 +22,7 @@ const SneacAdminTab = () => {
     quizRegs,
     loading,
     actionLoading,
+    fetchAll,
     approveRequest,
     rejectRequest,
     resendLink,
@@ -109,6 +111,7 @@ const SneacAdminTab = () => {
           { id: 'requests', label: '📋 Access Requests', badge: pendingCount },
           { id: 'painting', label: `🎨 Painting Registrations (${paintingRegs.length})` },
           { id: 'quiz', label: `🧠 Quiz Registrations (${quizRegs.length})` },
+          { id: 'feedback-email', label: '📧 Send Rules/Feedback Email' },
         ].map((t) => (
           <button
             key={t.id}
@@ -150,6 +153,10 @@ const SneacAdminTab = () => {
           onToggleRulesAgreed={toggleRulesAgreed}
           actionLoading={actionLoading}
         />
+      )}
+
+      {subTab === 'feedback-email' && (
+        <PaintingFeedbackEmailPanel onEmailsSent={fetchAll} onEmailUpdated={fetchAll} />
       )}
 
       {selectedRegistration && (

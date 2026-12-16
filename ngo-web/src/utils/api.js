@@ -213,6 +213,25 @@ export const schoolRegistrationAPI = {
 
   toggleRulesAgreed: (id, rulesAgreed) =>
     apiClient.patch(`/school-registration/admin/${id}/toggle-rules-agreed`, { rulesAgreed }),
+
+  // Painting Feedback & Rules Agreement
+  getPaintingFeedbackForm: (token) =>
+    apiClient.get('/school-registration/painting-feedback', { params: { token } }),
+
+  submitPaintingFeedbackForm: (data) =>
+    apiClient.post('/school-registration/painting-feedback', data),
+
+  getEligiblePaintingFeedbackSchools: () =>
+    apiClient.get('/school-registration/admin/painting-feedback/eligible'),
+
+  fixPaintingFeedbackSchoolEmail: (requestId, data) =>
+    apiClient.patch(`/school-registration/admin/painting-feedback/fix-email/${requestId}`, data),
+
+  sendPaintingFeedbackEmails: (schools) =>
+    apiClient.post('/school-registration/admin/painting-feedback/send', { schools }),
+
+  listPaintingFeedbackResponses: () =>
+    apiClient.get('/school-registration/admin/painting-feedback/responses'),
 };
 
 

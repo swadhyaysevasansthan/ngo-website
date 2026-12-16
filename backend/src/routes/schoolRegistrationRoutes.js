@@ -14,6 +14,15 @@ import {
   toggleRulesAgreed,
 } from '../controllers/schoolRegistrationController.js';
 
+import {
+  getPaintingFeedbackForm,
+  submitPaintingFeedbackForm,
+  getEligiblePaintingSchools,
+  fixSchoolEmails,
+  sendPaintingFeedbackEmails,
+  listPaintingFeedbackResponses,
+} from '../controllers/paintingFeedbackController.js';
+
 
 
 import { validateRequest } from '../middleware/validation.js';
@@ -288,6 +297,87 @@ router.patch(
     .withMessage('rulesAgreed must be a boolean'),
   validateRequest,
   toggleRulesAgreed
+);
+
+// ─────────────────────────────────────────────
+// Painting Feedback & Rules Agreement (Public)
+// ─────────────────────────────────────────────
+
+router.get(
+  '/painting-feedback',
+  query('token').trim().notEmpty().withMessage('Feedback token is required'),
+  validateRequest,
+  getPaintingFeedbackForm
+);
+
+router.post(
+  '/painting-feedback',
+  rateLimiter,
+  body('token').trim().notEmpty().withMessage('Feedback token is required'),
+  body('overallExperience')
+    .isIn(['Excellent', 'Good', 'Average', 'Needs Improvement'])
+    .withMessage('Please rate your overall experience'),
+  body('rulesClarity')
+    .isIn(['Very clear', 'Clear', 'Somewhat unclear', 'Unclear'])
+    .withMessage('Please rate the clarity of rules and communication'),
+  body('foundationSupport')
+    .isIn(['Excellent', 'Good', 'Average', 'Poor'])
+    .withMessage('Please rate the support from the Foundation team'),
+  body('participateAgain')
+    .isIn(['Yes', 'Maybe', 'No'])
+    .withMessage('Please indicate if your school would like to participate again'),
+  body('testimonial')
+    .trim()
+    .notEmpty()
+    .withMessage('Please share a testimonial about your school\'s experience')
+    .isLength({ max: 3000 })
+    .withMessage('Testimonial must be under 3000 characters'),
+  body('rulesAgreed')
+    .custom((v) => v === true)
+    .withMessage('You must confirm and agree to the Painting Competition Rules & Regulations'),
+  validateRequest,
+  submitPaintingFeedbackForm
+);
+
+// ─────────────────────────────────────────────
+// Painting Feedback & Rules Email (Admin)
+// ─────────────────────────────────────────────
+
+router.get(
+  '/admin/painting-feedback/eligible',
+  verifyAdmin,
+  getEligiblePaintingSchools
+);
+
+router.get(
+  '/admin/painting-feedback/responses',
+  verifyAdmin,
+  listPaintingFeedbackResponses
+);
+
+router.patch(
+  '/admin/painting-feedback/fix-email/:requestId',
+  verifyAdmin,
+  param('requestId').isInt({ min: 1 }).withMessage('Invalid school request ID'),
+  body('schoolEmail')
+    .trim()
+    .isEmail()
+    .withMessage('Primary school email must be a valid email address'),
+  body('schoolEmail2')
+    .optional({ nullable: true, checkFalsy: true })
+    .trim()
+    .isEmail()
+    .withMessage('Secondary school email must be a valid email address'),
+  validateRequest,
+  fixSchoolEmails
+);
+
+router.post(
+  '/admin/painting-feedback/send',
+  verifyAdmin,
+  body('schools').isArray({ min: 1 }).withMessage('At least one school must be selected'),
+  validateRequest,
+  sendPaintingFeedbackEmails
 );
 
 export default router;

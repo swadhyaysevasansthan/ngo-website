@@ -37,6 +37,7 @@ import SchoolAccessRequest from "../pages/SchoolAccessRequest";
 import SchoolRegistrationHome from "../pages/SchoolRegistrationHome";
 import PaintingRegistrationForm from "../pages/PaintingRegistrationForm";
 import QuizRegistrationForm from "../pages/QuizRegistrationForm";
+import PaintingFeedbackForm from "../pages/PaintingFeedbackForm";
 
 import CommunityPage from "../pages/CommunityPage";
 
@@ -94,6 +95,7 @@ export default function AppRoutes() {
                 <Route path="/school-registration" element={<SchoolRegistrationHome />} />
                 <Route path="/school-registration/painting" element={<PaintingRegistrationForm />} />
                 <Route path="/school-registration/quiz" element={<QuizRegistrationForm />} />
+                <Route path="/painting-feedback" element={<PaintingFeedbackForm />} />
 
                 {/* Communities */}
                 <Route path="/community/:slug" element={<CommunityPage />} />
