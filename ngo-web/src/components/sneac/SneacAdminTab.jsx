@@ -112,8 +112,8 @@ const SneacAdminTab = () => {
           { id: 'requests', label: '📋 Access Requests', badge: pendingCount },
           { id: 'painting', label: `🎨 Painting Registrations (${paintingRegs.length})` },
           { id: 'quiz', label: `🧠 Quiz Registrations (${quizRegs.length})` },
-          { id: 'feedback-email', label: '📧 Send Rules/Feedback Email' },
-          { id: 'feedback-responses', label: '📝 Painting Feedbacks' },
+          { id: 'feedback-email', label: '📧 Send Feedback Email' },
+          { id: 'feedback-responses', label: '📝 Feedbacks' },
         ].map((t) => (
           <button
             key={t.id}
