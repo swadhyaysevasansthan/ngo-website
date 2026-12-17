@@ -43,6 +43,9 @@ export const getPaintingFeedbackForm = async (req, res) => {
         r.school_name,
         r.school_email,
         r.school_email_2,
+        r.mobile_number,
+        r.principal_phone,
+        r.landline_number,
         r.city,
         r.state,
         EXISTS (
@@ -213,6 +216,9 @@ export const getEligiblePaintingSchools = async (req, res) => {
         r.school_name,
         r.school_email,
         r.school_email_2,
+        r.mobile_number,
+        r.principal_phone,
+        r.landline_number,
         r.city,
         r.state,
         spf.email_sent_at,
@@ -521,6 +527,9 @@ export const listPaintingFeedbackResponses = async (req, res) => {
         r.school_name,
         r.school_email,
         r.school_email_2,
+        r.mobile_number,
+        r.principal_phone,
+        r.landline_number,
         r.city,
         r.state
        FROM school_painting_feedback spf

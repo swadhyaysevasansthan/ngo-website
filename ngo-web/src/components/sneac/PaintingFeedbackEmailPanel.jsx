@@ -67,12 +67,15 @@ const PaintingFeedbackEmailPanel = ({ onEmailsSent, onEmailUpdated }) => {
     const q = search.trim().toLowerCase();
     return eligibleSchools.filter((s) => {
       if (emailedFilter === 'not_emailed' && s.email_sent_at) return false;
+      if (emailedFilter === 'emailed' && !s.email_sent_at) return false;
       if (!q) return true;
       return (
         s.school_name?.toLowerCase().includes(q) ||
         s.school_email?.toLowerCase().includes(q) ||
         s.school_email_2?.toLowerCase().includes(q) ||
-        s.city?.toLowerCase().includes(q)
+        s.city?.toLowerCase().includes(q) ||
+        s.mobile_number?.toLowerCase().includes(q) ||
+        s.principal_phone?.toLowerCase().includes(q)
       );
     });
   }, [eligibleSchools, emailedFilter, search]);
@@ -438,6 +441,17 @@ Swadhyay Seva Foundation
               </button>
               <button
                 type="button"
+                onClick={() => setEmailedFilter('emailed')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                  emailedFilter === 'emailed'
+                    ? 'bg-primary text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                Emailed ({stats.pendingAlreadyEmailedCount})
+              </button>
+              <button
+                type="button"
                 onClick={() => setEmailedFilter('all_pending')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                   emailedFilter === 'all_pending'
@@ -537,6 +551,9 @@ Swadhyay Seva Foundation
                       <th className="p-3 border-b">School Name</th>
                       <th className="p-3 border-b">Main Email 1</th>
                       <th className="p-3 border-b">Main Email 2</th>
+                      {emailedFilter === 'emailed' && (
+                        <th className="p-3 border-b">Phone Numbers</th>
+                      )}
                       <th className="p-3 border-b">Email Status</th>
                       <th className="p-3 border-b">Typo Check</th>
                       <th className="p-3 border-b text-right">Actions</th>
@@ -587,6 +604,31 @@ Swadhyay Seva Foundation
                                 </div>
                               )}
                             </td>
+                            {emailedFilter === 'emailed' && (
+                              <td className="p-3 text-xs text-gray-800 whitespace-nowrap">
+                                {s.mobile_number && (
+                                  <div>
+                                    <span className="text-gray-500">Mob:</span>{' '}
+                                    <span className="font-mono font-medium">{s.mobile_number}</span>
+                                  </div>
+                                )}
+                                {s.principal_phone && s.principal_phone !== s.mobile_number && (
+                                  <div>
+                                    <span className="text-gray-500">Principal:</span>{' '}
+                                    <span className="font-mono font-medium">{s.principal_phone}</span>
+                                  </div>
+                                )}
+                                {s.landline_number && (
+                                  <div>
+                                    <span className="text-gray-500">Landline:</span>{' '}
+                                    <span className="font-mono font-medium">{s.landline_number}</span>
+                                  </div>
+                                )}
+                                {!s.mobile_number && !s.principal_phone && !s.landline_number && (
+                                  <span className="text-gray-400">-</span>
+                                )}
+                              </td>
+                            )}
                             <td className="p-3 text-xs">
                               {s.email_sent_at ? (
                                 <span className="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">
@@ -645,7 +687,7 @@ Swadhyay Seva Foundation
                           </tr>
                           {isEditing && (
                             <tr className="bg-amber-50/60 border-b">
-                              <td colSpan={7} className="p-3">
+                              <td colSpan={emailedFilter === 'emailed' ? 8 : 7} className="p-3">
                                 <div className="grid md:grid-cols-2 gap-3 bg-white p-3 rounded-lg border border-amber-200">
                                   <div>
                                     <label className="block text-xs font-semibold text-gray-700 mb-1">
