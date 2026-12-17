@@ -331,6 +331,13 @@ router.post(
     .trim()
     .notEmpty()
     .withMessage('Please share a testimonial about your school\'s experience')
+    .custom((value) => {
+      const wordCount = value.trim().split(/\s+/).filter(Boolean).length;
+      if (wordCount < 30) {
+        throw new Error(`Testimonial must be at least 30 words (currently ${wordCount})`);
+      }
+      return true;
+    })
     .isLength({ max: 3000 })
     .withMessage('Testimonial must be under 3000 characters'),
   body('rulesAgreed')

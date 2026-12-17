@@ -7,6 +7,9 @@ import Button from '../components/Button1';
 import CompetitionRulesModal from '../components/CompetitionRulesModal';
 import { competitionRules } from '../data/competitionRules';
 
+const MIN_TESTIMONIAL_WORDS = 30;
+const countWords = (text) => (text || '').trim().split(/\s+/).filter(Boolean).length;
+
 const QUESTIONS = [
   {
     key: 'overallExperience',
@@ -84,8 +87,11 @@ const PaintingFeedbackForm = () => {
     if (!formData.rulesClarity) nextErrors.rulesClarity = 'Please select an option.';
     if (!formData.foundationSupport) nextErrors.foundationSupport = 'Please select an option.';
     if (!formData.participateAgain) nextErrors.participateAgain = 'Please select an option.';
-    if (!formData.testimonial.trim()) {
-      nextErrors.testimonial = 'Please share a short testimonial about your school\'s experience.';
+    const testimonialWords = countWords(formData.testimonial);
+    if (testimonialWords === 0) {
+      nextErrors.testimonial = 'Please share a testimonial about your school\'s experience.';
+    } else if (testimonialWords < MIN_TESTIMONIAL_WORDS) {
+      nextErrors.testimonial = `Please write at least ${MIN_TESTIMONIAL_WORDS} words (currently ${testimonialWords} word${testimonialWords === 1 ? '' : 's'}).`;
     }
     if (!formData.rulesAgreed) {
       nextErrors.rulesAgreed = 'Please confirm that you have read and agree to the Rules & Regulations.';
@@ -247,11 +253,14 @@ const PaintingFeedbackForm = () => {
           <Card className="p-6 shadow-sm">
             <label
               htmlFor="testimonial"
-              className="block text-base font-semibold text-gray-900 mb-3"
+              className="block text-base font-semibold text-gray-900 mb-1"
             >
               5. Kindly share a testimonial about your school's experience with the Painting Competition.{' '}
               <span className="text-red-500">*</span>
             </label>
+            <p className="text-xs text-gray-500 mb-3">
+              Minimum {MIN_TESTIMONIAL_WORDS} words required.
+            </p>
             <textarea
               id="testimonial"
               rows={4}
@@ -260,12 +269,29 @@ const PaintingFeedbackForm = () => {
                 setFormData((prev) => ({ ...prev, testimonial: e.target.value }));
                 setErrors((prev) => ({ ...prev, testimonial: null }));
               }}
-              placeholder="Write your school's experience here..."
+              placeholder="Write your school's experience here (minimum 30 words)..."
               className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />
-            {errors.testimonial && (
-              <p className="text-red-600 text-sm mt-2">{errors.testimonial}</p>
-            )}
+            <div className="flex items-center justify-between mt-2">
+              <div>
+                {errors.testimonial && (
+                  <p className="text-red-600 text-sm">{errors.testimonial}</p>
+                )}
+              </div>
+              {(() => {
+                const words = countWords(formData.testimonial);
+                const met = words >= MIN_TESTIMONIAL_WORDS;
+                return (
+                  <span
+                    className={`text-xs font-semibold ${
+                      met ? 'text-green-700' : 'text-amber-700'
+                    }`}
+                  >
+                    {words} / {MIN_TESTIMONIAL_WORDS} words {met ? '✓' : ''}
+                  </span>
+                );
+              })()}
+            </div>
           </Card>
 
           {/* RULES & REGULATIONS AGREEMENT */}
