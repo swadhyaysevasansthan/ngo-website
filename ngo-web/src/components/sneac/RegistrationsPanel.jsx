@@ -73,6 +73,7 @@ const RegistrationsPanel = ({ competitionType, registrations, onViewDetails, onD
         !q ||
         r.school_name.toLowerCase().includes(q) ||
         r.school_email.toLowerCase().includes(q) ||
+        (isPainting && (r.school_address || '').toLowerCase().includes(q)) ||
         r.city.toLowerCase().includes(q);
 
       let matchStatus = true;
@@ -140,6 +141,7 @@ const RegistrationsPanel = ({ competitionType, registrations, onViewDetails, onD
       headers = [
         'School Name',
         'School Email',
+        'School Address',
         'City',
         'State',
         'Board',
@@ -170,6 +172,7 @@ const RegistrationsPanel = ({ competitionType, registrations, onViewDetails, onD
         return [
           r.school_name,
           r.school_email,
+          r.school_address || '',
           r.city,
           r.state,
           r.board_of_education,
@@ -203,6 +206,7 @@ const RegistrationsPanel = ({ competitionType, registrations, onViewDetails, onD
       headers = [
         'School Name',
         'School Email',
+        'School Address',
         'City',
         'State',
         'Board',
@@ -233,6 +237,7 @@ const RegistrationsPanel = ({ competitionType, registrations, onViewDetails, onD
         return [
           r.school_name,
           r.school_email,
+          r.school_address || '',
           r.city,
           r.state,
           r.board_of_education,
@@ -330,7 +335,9 @@ const RegistrationsPanel = ({ competitionType, registrations, onViewDetails, onD
             <tr>
               <th className="px-4 py-3 text-left">School</th>
               <th className="px-4 py-3 text-left">Teachers</th>
-              <th className="px-4 py-3 text-left">City / State</th>
+              <th className="px-4 py-3 text-left">
+                {isPainting ? 'Address / City' : 'City / State'}
+              </th>
               <th className="px-4 py-3 text-center">Students</th>
               {!isPainting && <th className="px-4 py-3 text-center">Computers</th>}
               <th className="px-4 py-3 text-left">Dates</th>
@@ -363,8 +370,13 @@ const RegistrationsPanel = ({ competitionType, registrations, onViewDetails, onD
                       <span className="text-gray-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
-                    {reg.city}, {reg.state}
+                  <td className="px-4 py-3 text-xs max-w-xs">
+                    {isPainting && reg.school_address && (
+                      <div className="text-gray-700 mb-1">{reg.school_address}</div>
+                    )}
+                    <div className="font-medium text-gray-900">
+                      {reg.city}, {reg.state}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-center font-semibold">
                     {reg.total_participants}

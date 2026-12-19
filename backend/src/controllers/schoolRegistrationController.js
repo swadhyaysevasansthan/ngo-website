@@ -558,6 +558,7 @@ export const listRegistrations = async (req, res) => {
         scr.*,
         r.school_name,
         r.school_email,
+        r.school_address,
         r.city,
         r.state,
         r.board_of_education

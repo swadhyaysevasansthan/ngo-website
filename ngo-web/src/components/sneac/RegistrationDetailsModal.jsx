@@ -53,6 +53,12 @@ const RegistrationDetailsModal = ({
               <div className="font-semibold">{reg.available_computers}</div>
             </div>
           )}
+          {isPainting && (
+            <div className="col-span-2 sm:col-span-3">
+              <div className="text-xs text-gray-500">School Address</div>
+              <div className="font-semibold">{reg.school_address || '—'}</div>
+            </div>
+          )}
         </div>
 
         {/* TEACHERS */}

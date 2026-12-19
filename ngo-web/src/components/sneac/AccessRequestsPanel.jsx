@@ -51,6 +51,7 @@ const AccessRequestsPanel = ({
         !q ||
         r.school_name.toLowerCase().includes(q) ||
         r.school_email.toLowerCase().includes(q) ||
+        (r.school_address || '').toLowerCase().includes(q) ||
         r.city.toLowerCase().includes(q);
       return matchStatus && matchSearch;
     });
@@ -71,6 +72,7 @@ const AccessRequestsPanel = ({
       'Mobile',
       'Principal Name',
       'Principal Phone',
+      'Address',
       'City',
       'State',
       'Eco Club',
@@ -92,6 +94,7 @@ const AccessRequestsPanel = ({
         r.mobile_number || '',
         r.principal_name,
         r.principal_phone || '',
+        r.school_address || '',
         r.city,
         r.state,
         r.has_eco_club ? 'Yes' : 'No',
@@ -144,7 +147,7 @@ const AccessRequestsPanel = ({
               <th className="px-4 py-3 text-left">Emails</th>
               <th className="px-4 py-3 text-left">Contact Numbers</th>
               <th className="px-4 py-3 text-left">Principal</th>
-              <th className="px-4 py-3 text-left">City / State</th>
+              <th className="px-4 py-3 text-left">Address / City</th>
               <th className="px-4 py-3 text-left">Status</th>
               <th className="px-4 py-3 text-left">Actions</th>
             </tr>
@@ -196,8 +199,13 @@ const AccessRequestsPanel = ({
                     <div className="text-gray-500 mt-1">{req.principal_phone}</div>
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  {req.city}, {req.state}
+                <td className="px-4 py-3 text-xs max-w-xs">
+                  {req.school_address && (
+                    <div className="text-gray-700 mb-1">{req.school_address}</div>
+                  )}
+                  <div className="font-medium text-gray-900">
+                    {req.city}, {req.state}
+                  </div>
                 </td>
                 <td className="px-4 py-3">
                   <span

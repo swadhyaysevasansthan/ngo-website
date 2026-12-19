@@ -155,7 +155,7 @@ export const listAccessRequests = async (req, res) => {
     const result = await pool.query(
       `SELECT
          id, school_name, school_email, school_email_2, landline_number,
-         mobile_number, city, state,
+         mobile_number, school_address, city, state,
          board_of_education, has_eco_club,
          principal_name, principal_email, principal_phone,
          notes, status, rejection_reason,
